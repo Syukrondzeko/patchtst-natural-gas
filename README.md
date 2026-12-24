@@ -1,19 +1,20 @@
-# patchTST-natural-gas
+# A Patch-Based Transformer Approach to Nonlinear Dynamics Natural Gas Price Forecasting
 
-Forecasting natural gas futures closing prices with PatchTST, compared against
-Autoformer, DLinear, Informer and classical baselines (ARIMA, SARIMA, TBATS).
+**Paper:** [International Journal of Computing Science and Applied Mathematics (IJCSAM), 11(2), 76–82, 2025](https://doi.org/10.12962/j24775401.ijcsam.v11i2.8849) · [Article page](https://journal.its.ac.id/index.php/ijcsam/article/view/8849)  
+**Status:** Published  
+**Authors:** Muhamad Syukron
 
-## Publication
+## 📖 About this paper
 
-This repository contains the code for:
+Natural gas prices move in ways that simple models do not follow well. The paper forecasts the closing price of natural gas futures with
+PatchTST, a Transformer model that reads the series in short blocks (patches). It compares PatchTST with Autoformer, Informer, DLinear and
+five statistical models. In the paper, PatchTST has the lowest errors.
 
-> Muhamad Syukron. **A Patch-Based Transformer Approach to Nonlinear Dynamics
-> Natural Gas Price Forecasting.** *International Journal of Computing Science
-> and Applied Mathematics (IJCSAM)*, 11(2), 76–82, 2025.
-> [doi:10.12962/j24775401.ijcsam.v11i2.8849](https://doi.org/10.12962/j24775401.ijcsam.v11i2.8849)
-> · [Article page](https://journal.its.ac.id/index.php/ijcsam/article/view/8849)
+![Training and validation loss of the four deep learning models](results/figures/training_loss.png)
 
-## Results: paper and notebook
+## 📊 Main results
+
+### Results: paper and notebook
 
 The table compares Table III of the paper with the outputs saved in
 `notebooks/all_models.ipynb`. MAPE is in %.
@@ -45,8 +46,89 @@ The table compares Table III of the paper with the outputs saved in
 - **SARIMA:** the paper gives an AIC of -44.82. The notebook prints 79.08.
 - **Autoformer:** the notebook uses 92 days in and 24 days out, not 60 and 20.
 
-<details>
-<summary>BibTeX</summary>
+## 🚀 Example usage
+
+This command reads the scores saved in the main notebook and prints them next to the paper's Table III. It needs no training, no GPU and
+no extra packages:
+
+```bash
+python scripts/compare_results.py
+```
+
+Output:
+
+```text
+model          paper MSE  saved MSE  paper MAPE  saved MAPE
+ARIMA             1.5547     1.5547       31.68       31.68
+SARIMA            0.4555     0.4500       15.57       15.57
+Holt-Winters      0.1245     0.1200        8.98        7.58
+TBATS             0.3689     0.1300       15.44        7.77
+Prophet           0.3128     0.3100       11.77       11.77
+Autoformer        0.6073     0.6073       16.88       16.88
+Informer          0.3848     0.3848       15.28       15.28
+DLinear           0.1693     0.1693        8.67        8.67
+PatchTST          0.1176     0.2232        7.57       10.21
+```
+
+**How to read it**
+
+1. *paper* columns are the values printed in the article, and *saved* columns are the values stored in the notebook.
+2. Both errors are better when they are lower. MAPE is in %.
+3. The notebook prints some scores with only two decimals, such as 0.45 for SARIMA. Small differences there come from rounding.
+
+## 📁 Repository structure
+
+```
+├── README.md
+├── LICENSE
+├── requirements.txt
+├── data/
+│   ├── raw/
+│   │   ├── Data Historis Gas Alam Berjangka.csv   natural gas futures prices, used in the paper
+│   │   ├── Data_Project_Gas_Alam.csv              data of an earlier class project
+│   │   └── runs/logs/                             loss per epoch of each deep learning model
+│   └── processed/    (empty)
+├── src/              (empty)
+├── scripts/
+│   └── compare_results.py    paper scores next to saved scores
+├── notebooks/
+│   ├── all_models.ipynb      data preparation and every model
+│   ├── patchtst.ipynb, autoformer.ipynb, dlinear.ipynb, informer.ipynb
+│   ├── visualization.ipynb   training loss of the four deep learning models
+│   └── archive/              earlier versions
+└── results/
+    └── figures/
+```
+
+## 🗂️ Data
+
+| Dataset | Source | Licence | Included here? |
+|---|---|---|---|
+| Natural gas futures prices, 24 June 2020 to 24 June 2025 | [Investing.com](https://www.investing.com/) | Terms of Investing.com (not checked) | Yes |
+
+## ⚙️ Installation
+
+```bash
+pip install -r requirements.txt
+```
+
+The paper's experiments ran on Google Colab with an NVIDIA T4 GPU. The PatchTST, Informer and Autoformer code also needs the public
+repositories that the notebooks download or unzip.
+
+## 🔁 How to reproduce
+
+The notebooks were written for Google Colab and read their files from `/content/drive/MyDrive/Patchtst/`.
+
+| Step | What to do | Output |
+|---|---|---|
+| 1. Copy the data | Upload the two CSV files in `data/raw/` and the logs in `data/raw/runs/logs/` to that Drive folder, or change the paths in the notebooks | – |
+| 2. Run all models | `notebooks/all_models.ipynb` | Scores of every model |
+| 3. Draw the training loss | `notebooks/visualization.ipynb` | Training loss figure |
+| 4. Compare with the paper | `python scripts/compare_results.py` | Table above |
+
+New training runs can give different scores.
+
+## 📝 Citation
 
 ```bibtex
 @article{syukron2025patchtst,
@@ -61,29 +143,7 @@ The table compares Table III of the paper with the outputs saved in
 }
 ```
 
-</details>
+## 📄 Licence
 
-## Project structure
-
-```
-patchTST-natural-gas/
-├── data/
-│   ├── Data Historis Gas Alam Berjangka.csv   Historical natural gas futures prices
-│   └── Data_Project_Gas_Alam.csv              Dataset used in the earlier final-project notebook
-├── notebooks/
-│   ├── all_models.ipynb        Full pipeline: data preparation and every model
-│   ├── patchtst.ipynb          PatchTST
-│   ├── autoformer.ipynb        Autoformer
-│   ├── dlinear.ipynb           DLinear
-│   ├── informer.ipynb          Informer
-│   ├── visualization.ipynb     Training-loss comparison across models
-│   └── archive/                Earlier versions, kept for reference
-└── logs/                       Per-epoch train/validation loss for each model
-```
-
-## Running the notebooks
-
-The notebooks were written for Google Colab. They mount Google Drive and read
-data from `/content/drive/MyDrive/Patchtst/`. To run them, upload the files in
-`data/` (and `logs/` for `visualization.ipynb`) to that Drive folder, or change
-the paths at the top of each notebook.
+- **Code:** [MIT](LICENSE).
+- **Data:** the price data remain subject to the terms of Investing.com.
